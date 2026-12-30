@@ -1,27 +1,48 @@
 # DiscoTime
 
-A high-performance, pure **Embedded Swift** Discord client for macOS, iPadOS, and iOS built **exclusively** on our self-contained library ecosystem — zero Apple frameworks (`Foundation`, `URLSession`, `SwiftUI`, `AppKit`, `UIKit`, `CryptoKit`, `Security`, `Compression`, `Synchronization`) in core or UI Swift code, zero `/usr/bin/curl`, zero external third-party packages, and zero `unsafe` Swift.
+A Discord app for the Mac, iPhone and iPad, made with [Loom](https://github.com/414141x0/loom).
 
-## Architecture
+- Servers with their folders, channels, threads and conversations, and what is new in them.
+- Messages with everything Discord writes in them: code, quotes, hidden parts, times, mentions, embeds, reactions, pictures, films, sounds and files.
+- Write, answer, edit, delete, pin and react. A message that can't be sent stays there, with a button to send it again.
+- Who is there, what they do, who is typing, and who is in which voice channel.
+- ⌘K goes to any channel or person.
 
-- **`DiscoCore`** ([DocC](Sources/DiscoCore/DiscoCore.docc/DiscoCore.md)):
-  - 64-bit `Snowflake` and compile-time phantom-typed `TaggedID` (`GuildID`, `ChannelID`, `MessageID`, `UserID`, `RoleID`, `EmojiID`, `AttachmentID`).
-  - Stack-only 64-bit `PermissionSet` and `PermissionResolver` (`@everyone` → role → member overwrites).
-  - Non-escapable `ByteCursor` & `JSONReader` accelerated with `SIMDKit` 16-byte NEON scanning.
-  - Pure Embedded Swift Discord Markdown AST (`DiscordMarkdownParser`) supporting headings, fenced code blocks, blockquotes, interactive `||spoilers||`, mentions, custom emoji, timestamps, and links.
-  - Live Discord API v10 REST client (`DiscordRESTClient`) over `swift-tls` `HTTPSClient` + `SIMDBase64` `X-Super-Properties` + `Sync.Mutex`-coordinated `DiscordRateLimiter`.
-  - Live Discord Gateway v10 WebSocket engine (`DiscordGatewayClient`) over `swift-tls` `WebSocketConnection` (16-byte NEON SIMD XOR masking, `CryptoCore.Insecure.SHA1` handshake proof, `poll(2)` multiplexing) + `ByteCodecs.ZlibStream` persistent 32 KiB `zlib-stream` decompression.
-  - Multi-core `Parallel` CDN download + `ImageCodecs` animated GIF/WebP & `Loom.Photo` decoding + `~/Downloads` saving.
-- **`DiscoUI`** ([DocC](Sources/DiscoUI/DiscoUI.docc/DiscoUI.md)):
-  - Adaptive 4-column desktop workspace (72px Server Rail with folders & unread pills, 256px Channel/DM/Voice Sidebar with live voice participants & presence dock, grouped Message Timeline with code cards, embeds, reactions, replies, spoilers & Enter-to-send composer, and collapsible Members / Pinned / Search drawers) plus compact iPhone tabs.
-  - Instant `⌘K` Quick Switcher, User Profile Inspector, full-screen zoomable Media Lightbox, 6 live Accent Themes (`Loom.UI.setAccent`), and a built-in Live Discord Gateway TLS 1.3 + WSS + `ZlibStream` probe.
+It starts with a demo, so you can try it before you sign in.
 
-## Verification & Launch
+## Run it
 
-```zsh
-# 1. Pure Embedded Swift audit (macOS + iOS arm64-apple-ios27.0 + live Discord Gateway WSS probe + UI layout)
-zsh Tools/audit.sh all
+It needs macOS 27 and Swift 6.4:
 
-# 2. Build & launch native macOS Metal desktop app
-zsh Tools/run.sh
+```sh
+swift run -c release DiscoTime
 ```
+
+## Signing in
+
+**As a bot.** Make one in Discord's [Developer Portal](https://discord.com/developers/applications), switch on *Message Content Intent* under *Bot*, invite it to your server, and paste its token. That is what Discord's interface for other apps is for.
+
+**As yourself.** It is possible with the token of your account, but Discord's terms don't allow it in other apps than its own, and **your account may be banned for it**. DiscoTime doesn't pretend to be Discord's app, so Discord can see it.
+
+Whoever has a token can do everything that you can. DiscoTime sends it only to Discord, keeps it in memory, and forgets it when you quit.
+
+## What it doesn't do
+
+- Voice. It shows who is in a voice channel, but it can't join.
+- Upload files, or show threads that aren't active, forums, stickers and pictures of emoji.
+- In a large server, it knows only the people that Discord tells it about, which isn't everybody.
+- Films are loaded whole before they play.
+
+## How it is made
+
+`DiscoCore` asks Discord, hears what happens, and knows everything there is: a `DiscordWorkspace` is a plain value that takes one event after the other. `DiscoUI` shows it, and `DiscoTime` is the window around it. All it stands on are packages of the same family: [swift-tls](https://github.com/414141x0/swift-tls) for the net, [swift-json](https://github.com/414141x0/swift-json), [swift-cg](https://github.com/414141x0/swift-cg) for pictures and unpacking, and [swift-media](https://github.com/414141x0/swift-media) for films.
+
+Agents can use the app as you do, but only if you want that: your conversations are private. Start it with `--agents`, and try `loom DiscoTime look` in a terminal, with `loom` from Loom.
+
+`swift test` runs it against a Discord that lives in the tests. `Tools/audit.sh` compiles all but the window as Embedded Swift with strict memory safety, and runs that.
+
+DiscoTime isn't made by Discord and has nothing to do with it.
+
+## License
+
+MIT
