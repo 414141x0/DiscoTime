@@ -20,9 +20,9 @@ let package = Package(
         .executable(name: "DiscoTime", targets: ["DiscoTime"]),
     ],
     dependencies: [
-        own("loom", "0.1.3"),
+        own("loom", "0.2.0"),
         own("swift-json", "0.2.0"), own("swift-tls", "0.1.0"), own("swift-cg", "0.4.4"), own("swift-parallel", "0.2.0"),
-        own("swift-executors", "0.2.0"), own("swift-locale", "0.1.0"), own("swift-symbols", "0.3.0"), own("swift-font", "0.5.1"),
+        own("swift-executors", "0.2.0"), own("swift-locale", "0.1.0"), own("swift-symbols", "0.3.0"), own("swift-font", "0.6.0"),
     ],
     targets: [
         .target(
